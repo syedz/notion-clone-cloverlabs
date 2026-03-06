@@ -1,6 +1,12 @@
+import { 
+  handleGetBlocks,
+  handleCreateBlock,
+  handleUpdateBlock,
+  handleDeleteBlock,
+  handleSplitBlock 
+} from "./routes/blocks";
 import { addClient, removeClient } from "./broadcaster";
 import { file } from "bun";
-import { handleGetBlocks, handleCreateBlock, handleUpdateBlock, handleDeleteBlock } from "./routes/blocks";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -37,6 +43,9 @@ export const server = Bun.serve({
 
     if (path === "/api/blocks" && req.method === "POST")
       return addCors(await handleCreateBlock(req));
+
+    if (path.startsWith("/api/blocks/split") && req.method === "POST")
+      return addCors(await handleSplitBlock(req));
 
     const blockMatch = path.match(/^\/api\/blocks\/([^/]+)$/);
     if (blockMatch && req.method === "PATCH")

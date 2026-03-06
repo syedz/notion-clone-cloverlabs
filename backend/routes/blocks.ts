@@ -46,6 +46,29 @@ export async function handleUpdateBlock(req: Request, id: string): Promise<Respo
   return Response.json(blocks);
 }
 
+export async function handleSplitBlock(req: Request): Promise<Response> {
+  const { blockId, content, newPosition, newBlockType } = await req.json() as {
+    blockId: string;
+    content: string;
+    newPosition: number;
+    newBlockType?: string;
+  };
+
+  db.run("UPDATE blocks SET content = ?, updated_at = unixepoch() WHERE id = ?", [content ?? "", blockId]);
+
+  const newId = randomUUID();
+  const type = newBlockType ?? "paragraph";
+  db.run(
+    `INSERT INTO blocks (id, page_id, parent_id, type, content, position)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [newId, PAGE_ID, null, type, "", newPosition]
+  );
+
+  const blocks = getBlocks();
+  broadcast({ event: "blocks:updated", blocks });
+  return Response.json(blocks, { status: 201 });
+}
+
 export async function handleDeleteBlock(_req: Request, id: string): Promise<Response> {
   db.run("DELETE FROM blocks WHERE id = ?", [id]);
 
