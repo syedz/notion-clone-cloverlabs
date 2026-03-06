@@ -53,3 +53,54 @@ async function deleteBlock(id: string) {
     return [];
   }
 }
+
+// ── WebSocket ─────────────────────────────────────────
+const WS_URL = `ws://${location.host}/api/stream`;
+
+let ws: WebSocket;
+let reconnectTimeout: ReturnType<typeof setTimeout>;
+
+function connectWS() {
+  const socket = new WebSocket(WS_URL);
+  ws = socket;
+
+  socket.onmessage = (e) => {
+    const { event, blocks: updated } = JSON.parse(e.data);
+    if (event === "blocks:updated") {
+      blocks = updated;
+      render();
+    }
+  };
+
+  socket.onclose = () => {
+    if (ws !== socket) return;
+    scheduleReconnect();
+  };
+
+  socket.onerror = () => {
+    if (ws === socket) socket.close();
+  };
+}
+
+function scheduleReconnect() {
+  clearTimeout(reconnectTimeout);
+  reconnectTimeout = setTimeout(connectWS, 1000);
+}
+
+// ── Render ────────────────────────────────────────────
+function render() {}
+
+// ── Init ──────────────────────────────────────────────
+document.getElementById("add-block").addEventListener("click", async () => {
+  const position = blocks.length > 0
+    ? blocks[blocks.length - 1].position + 1
+    : 1;
+  blocks = await createBlock({ position });
+  render();
+});
+
+connectWS();
+getBlocks().then(data => {
+  blocks = data;
+  render();
+});
