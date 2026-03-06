@@ -56,6 +56,28 @@ async function deleteBlock(id: string) {
   }
 }
 
+async function splitBlock(
+  blockId: string,
+  content: string,
+  newPosition: number,
+  newBlockType?: BlockType): Promise<Block[]> 
+{
+  try {
+    const res = await fetch(`${BASE}/blocks/split`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ blockId, content, newPosition, newBlockType }),
+    });
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json() as Promise<Block[]>;
+  } catch (err) {
+    console.error("Failed to split block:", err);
+    showToast("Change couldn't be saved. Check your connection.");
+    return blocks;
+  }
+}
+
 // ── WebSocket ─────────────────────────────────────────
 const WS_URL = `ws://${location.host}/api/stream`;
 
