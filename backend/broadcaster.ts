@@ -1,4 +1,3 @@
-// backend/broadcaster.ts
 import type { ServerWebSocket } from "bun";
 
 const clients = new Set<ServerWebSocket>();

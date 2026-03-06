@@ -1,4 +1,3 @@
-// backend/db.ts
 import { Database } from "bun:sqlite";
 
 const db = new Database("notion.db");
