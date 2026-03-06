@@ -4,6 +4,7 @@ import { BLOCK_TAG_MAP } from "../shared/types";
 
 const BASE = "/api";
 let blocks: Block[] = [];
+let skipBlurForBlockId: string | null = null;
 
 // ── API ──────────────────────────────────────────────
 async function getBlocks() {
@@ -88,7 +89,78 @@ function scheduleReconnect() {
 }
 
 // ── Render ────────────────────────────────────────────
-function render() {}
+function render() {
+  const container = document.getElementById("blocks");
+  // const focused = (document.activeElement as HTMLElement)?.dataset?.id;
+
+  if (!container) return;
+  container.innerHTML = "";
+
+  blocks.forEach((block, i) => {
+    const row = document.createElement("div");
+    row.className = "block-row";
+
+    // Type selector
+    const select = document.createElement("select");
+    (["paragraph", "h1", "h2", "h3", "callout", "bullet"] as const).forEach(type => {
+      const opt = document.createElement("option");
+      opt.value = type;
+      opt.textContent = type === "paragraph" ? "P" : type === "callout" ? "Callout" : type === "bullet" ? "List" : type.toUpperCase();
+      opt.selected = block.type === type;
+      select.appendChild(opt);
+    });
+
+    select.addEventListener("change", async () => {
+      blocks = await updateBlock(block.id, { type: select.value as BlockType });
+      render();
+    });
+
+    // Editable content
+    const tag = BLOCK_TAG_MAP[block.type] ?? "p";
+    const el = document.createElement(tag);
+    el.contentEditable = "true";
+    el.textContent = block.content;
+    el.dataset.id = block.id;
+    el.className = "block-content";
+
+    if (block.type === "callout") el.classList.add("block-content--callout");
+
+    const contentWrapper = block.type === "callout"
+      ? createCalloutBox(el)
+      : null;
+
+    const bulletMarker = block.type === "bullet"
+      ? createBulletMarker()
+      : null;
+
+    el.addEventListener("blur", async () => {
+      if (skipBlurForBlockId === block.id) return;
+      if (el.textContent !== block.content) {
+        blocks = await updateBlock(block.id, { content: el.textContent });
+      }
+    });
+
+    row.appendChild(select);
+    if (bulletMarker) row.appendChild(bulletMarker);
+    if (contentWrapper) row.appendChild(contentWrapper);
+    else row.appendChild(el);
+    container.appendChild(row);
+  });
+}
+
+function createCalloutBox(el: HTMLElement) {
+  const w = document.createElement("div");
+  w.className = "callout-box";
+  w.appendChild(el);
+  return w;
+}
+
+function createBulletMarker() {
+  const b = document.createElement("span");
+  b.className = "block-bullet";
+  b.textContent = "•";
+  return b;
+}
 
 // ── Init ──────────────────────────────────────────────
 document.getElementById("add-block").addEventListener("click", async () => {
