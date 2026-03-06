@@ -1,0 +1,33 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #1c1c1e;
+  color: #e5e5e7;
+}
+
+#app {
+  max-width: 720px;
+  margin: 60px auto;
+  padding: 0 24px;
+}
+
+#page-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+  outline: none;
+}
+
+#add-block {
+  margin-top: 16px;
+  padding: 6px 12px;
+  border: 1px dashed #48484a;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  color: #8e8e93;
+  font-size: 14px;
+}
+
+#add-block:hover { background: #2c2c2e; color: #e5e5e7; }

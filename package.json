@@ -3,8 +3,14 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "scripts": {
+    "build:fe": "bun build frontend/app.ts --outfile public/app.js --watch",
+    "dev:be": "bun backend/index.ts",
+    "dev": "concurrently \"bun run dev:be\" \"bun run build:fe\""
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "concurrently": "^9.2.1"
   },
   "peerDependencies": {
     "typescript": "^5"
