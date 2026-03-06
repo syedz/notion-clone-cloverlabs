@@ -163,6 +163,42 @@ function render() {
       }
     });
 
+    el.addEventListener("keydown", async (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        skipBlurForBlockId = block.id;
+
+        const next = blocks[i + 1];
+        const newPosition = next
+          ? (block.position + next.position) / 2
+          : block.position + 1;
+        const newBlockType: BlockType | undefined = block.type === "bullet" ? "bullet" : undefined;
+
+        blocks = await splitBlock(block.id, el.textContent ?? "", newPosition, newBlockType);
+
+        render();
+        requestAnimationFrame(() => {
+          skipBlurForBlockId = null;
+          const allEls = document.querySelectorAll("[data-id]");
+          allEls[i + 1]?.focus();
+        });
+      }
+
+      if (e.key === "Backspace" && el.textContent === "") {
+        e.preventDefault();
+
+        skipBlurForBlockId = block.id;
+        blocks = await deleteBlock(block.id);
+
+        render();
+        requestAnimationFrame(() => {
+          skipBlurForBlockId = null;
+          const allEls = document.querySelectorAll("[data-id]");
+          allEls[Math.max(0, i - 1)]?.focus();
+        });
+      }
+    });
+
     // Up button
     const upBtn = document.createElement("button");
     upBtn.className = "block-button";
