@@ -1,5 +1,6 @@
 import { addClient, removeClient } from "./broadcaster";
 import { file } from "bun";
+import { handleGetBlocks, handleCreateBlock, handleUpdateBlock, handleDeleteBlock } from "./routes/blocks";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,20 +33,16 @@ export const server = Bun.serve({
 
     // API routes
     if (path === "/api/blocks" && req.method === "GET")
-      // TODO: Implement
-      return
+      return addCors(await handleGetBlocks());
 
     if (path === "/api/blocks" && req.method === "POST")
-      // TODO: Implement
-      return
+      return addCors(await handleCreateBlock(req));
 
     const blockMatch = path.match(/^\/api\/blocks\/([^/]+)$/);
     if (blockMatch && req.method === "PATCH")
-      // TODO: Implement
-      return
+      return addCors(await handleUpdateBlock(req, blockMatch[1] ?? ""));
     if (blockMatch && req.method === "DELETE")
-      // TODO: Implement
-      return
+      return addCors(await handleDeleteBlock(req, blockMatch[1] ?? ""));
 
     // Serve static files from /public
     const staticPath = path === "/" ? "/index.html" : path;
@@ -71,5 +68,10 @@ export const server = Bun.serve({
     }
   }
 });
+
+function addCors(res: Response): Response {
+  Object.entries(CORS).forEach(([k, v]) => res.headers.set(k, v));
+  return res;
+}
 
 console.log("Running on http://localhost:3000");
