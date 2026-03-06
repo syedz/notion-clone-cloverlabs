@@ -114,7 +114,7 @@ function scheduleReconnect() {
 // ── Render ────────────────────────────────────────────
 function render() {
   const container = document.getElementById("blocks");
-  // const focused = (document.activeElement as HTMLElement)?.dataset?.id;
+  const focused = (document.activeElement as HTMLElement)?.dataset?.id;
 
   if (!container) return;
   container.innerHTML = "";
@@ -155,6 +155,23 @@ function render() {
     const bulletMarker = block.type === "bullet"
       ? createBulletMarker()
       : null;
+
+    // Restore focus after re-render
+    if (block.id === focused) {
+      requestAnimationFrame(() => {
+        el.focus();
+        // Move cursor to end
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      });
+    }
 
     el.addEventListener("blur", async () => {
       if (skipBlurForBlockId === block.id) return;
