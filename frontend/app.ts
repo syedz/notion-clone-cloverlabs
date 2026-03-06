@@ -41,6 +41,7 @@ async function updateBlock(id: string, data: Partial<Block>): Promise<Block[]> {
     return res.json() as Promise<Block[]>;
   } catch (err) {
     console.error("Failed to update block:", err);
+    showToast("Change couldn't be saved. Check your connection.");
     return blocks; // return current state, don't wipe UI
   }
 }
@@ -140,10 +141,48 @@ function render() {
       }
     });
 
+    // Up button
+    const upBtn = document.createElement("button");
+    upBtn.className = "block-button";
+    upBtn.textContent = "↑";
+    upBtn.disabled = i === 0;
+    upBtn.addEventListener("click", async () => {
+      const prev = blocks[i - 1];
+      const prevPrev = blocks[i - 2];
+
+      // New position = halfway between the block before prev and prev
+      const newPosition = prevPrev
+        ? (prevPrev.position + prev.position) / 2
+        : prev.position / 2;
+
+      blocks = await updateBlock(block.id, { position: newPosition });
+      render();
+    });
+
+    // Down button
+    const downBtn = document.createElement("button");
+    downBtn.className = "block-button";
+    downBtn.textContent = "↓";
+    downBtn.disabled = i === blocks.length - 1;
+    downBtn.addEventListener("click", async () => {
+      const next = blocks[i + 1];
+      const nextNext = blocks[i + 2];
+
+      // New position = halfway between next and the block after next
+      const newPosition = nextNext
+        ? (next.position + nextNext.position) / 2
+        : next.position + 1;
+
+      blocks = await updateBlock(block.id, { position: newPosition });
+      render();
+    });
+
     row.appendChild(select);
     if (bulletMarker) row.appendChild(bulletMarker);
     if (contentWrapper) row.appendChild(contentWrapper);
     else row.appendChild(el);
+    row.appendChild(upBtn);
+    row.appendChild(downBtn);
     container.appendChild(row);
   });
 }
@@ -160,6 +199,18 @@ function createBulletMarker() {
   b.className = "block-bullet";
   b.textContent = "•";
   return b;
+}
+
+function showToast(message: string) {
+  const toast = document.createElement("div");
+  toast.className = "toast error";
+  toast.textContent = message;
+
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    setTimeout(() => toast.remove(), 500);
+  }, 3000);
 }
 
 // ── Init ──────────────────────────────────────────────
